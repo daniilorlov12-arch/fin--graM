@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>ФинГрам · Мобайл</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0F172A;
+            color: #F1F5F9;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+        .header {
+            background: #0B1320;
+            padding: 15px 20px;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .school-name { font-size: 1.5rem; font-weight: bold; color: #FBBF24; }
+        .school-slogan { color: #94A3B8; font-size: 0.8rem; }
+        .nav-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 6px;
+            margin-top: 10px;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link {
+            padding: 12px 16px;
+            color: #94A3B8;
+            text-decoration: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            background: #1E293B;
+            touch-action: manipulation;
+        }
+        .nav-link.active { background: #FBBF24; color: #0F172A; }
+        .container { padding: 15px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .btn {
+            padding: 16px 20px;
+            background: #FBBF24;
+            color: #0F172A;
+            border: none;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+            width: 100%;
+            margin: 8px 0;
+            touch-action: manipulation;
+        }
+        .btn-small {
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            width: auto;
+            display: inline-block;
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #F1F5F9;
+            border: 2px solid #334155;
+        }
+        .btn:disabled { opacity: 0.6; background: #64748B; }
+        .card {
+            background: #1E293B;
+            padding: 18px;
+            border-radius: 24px;
+            border: 1px solid #334155;
+            margin-bottom: 15px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .stat-value { font-size: 1.8rem; font-weight: bold; color: #FBBF24; }
+        .progress-bar { height: 14px; background: #0F172A; border-radius: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #10B981; }
+        .level-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: #FBBF24;
+            color: #0F172A;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+        .empire-item {
+            background: #0F172A;
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        .empire-item.owned { border-color: #FBBF24; background: #1E293B; }
+        .empire-icon { font-size: 2.5rem; }
+        .income-badge { color: #10B981; font-weight: bold; }
+        select, input {
+            padding: 16px;
+            background: #0F172A;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            font-size: 1rem;
+            width: 100%;
+            margin: 8px 0;
+        }
+        canvas { max-width: 100%; height: auto; background: #0F172A; border-radius: 10px; }
+        .balance-badge {
+            background: #FBBF24;
+            color: #0F172A;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .chest-card {
+            background: #0F172A;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid #334155;
+            cursor: pointer;
+        }
+        .chest-card:hover { border-color: #FBBF24; }
+        .chest-icon { font-size: 3rem; margin-bottom: 10px; }
+        .frame-preview {
+            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+            border: 3px solid #334155;
+        }
+        .frame-preview.silver { border-color: #C0C0C0; box-shadow: 0 0 10px #C0C0C0; }
+        .frame-preview.gold { border-color: #FFD700; box-shadow: 0 0 15px #FFD700; }
+        .frame-preview.neon { border-color: #00FF00; box-shadow: 0 0 20px #00FF00; }
+        .news-banner {
+            background: #0F172A;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            border-left: 4px solid #FBBF24;
+        }
+        .chart-axis-label {
+            display: flex;
+            justify-content: space-between;
+            color: #94A3B8;
+            font-size: 0.7rem;
+            margin-top: 5px;
+        }
+        .stars {
+            color: #FBBF24;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+        .rent-request {
+            background: #0F172A;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            border: 1px solid #334155;
+        }
+        .hold-days-badge {
+            background: #EF4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+        .news-item {
+            background: #0F172A;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid #334155;
+        }
+        .news-effects {
+            margin-top: 10px;
+            padding: 10px;
+            background: #1E293B;
+            border-radius: 12px;
+            display: none;
+        }
+        .news-effects.show { display: block; }
+        .effect-up { color: #10B981; }
+        .effect-down { color: #EF4444; }
+        .timer-badge {
+            background: #FBBF24;
+            color: #0F172A;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="school-name">ОДИНДЕВЯТЬ</div>
+        <div class="school-slogan">Образование со смыслом</div>
+        <div style="margin-top: 10px; display: flex; gap: 8px;">
+            <span class="balance-badge">🪙 <span id="mobileBalance">4000</span></span>
+            <span class="balance-badge">💎 <span id="mobileCrystals">250</span></span>
+            <span class="balance-badge">📈 <span id="mobileLevel">Ур. 1</span></span>
+        </div>
+        <div class="nav-scroll" id="navScroll">
+            <a class="nav-link active" data-page="home">🏠</a>
+            <a class="nav-link" data-page="learn">📚</a>
+            <a class="nav-link" data-page="books">📖</a>
+            <a class="nav-link" data-page="stocks">📈 Акции</a>
+            <a class="nav-link" data-page="exchange">🛢️ Биржа</a>
+            <a class="nav-link" data-page="news">📰 Новости</a>
+            <a class="nav-link" data-page="empire">🏢</a>
+            <a class="nav-link" data-page="rent">🏠 Аренда</a>
+            <a class="nav-link" data-page="market">🏪</a>
+            <a class="nav-link" data-page="custom">🎨</a>
+            <a class="nav-link" data-page="profile">👤</a>
+        </div>
+    </header>
+
+    <div class="container" id="appContainer"></div>
+
+    <script>
+        // ==================== ЗАГРУЗКА И СОХРАНЕНИЕ ====================
+        let readBooks = [];
+        let holdDays = { gold: 0, silver: 0, oil: 0, gas: 0, wheat: 0, tech: 0, bank: 0, build: 0 };
+        let newsHistory = [];
+        let lastRentRefresh = 0;
+        
+        function loadGame() {
+            const saved = localStorage.getItem('fingramSaveV6');
+            if (saved) {
+                const data = JSON.parse(saved);
+                balance = data.balance || 4000;
+                capital = data.capital || 4000;
+                day = data.day || 1;
+                level = data.level || 1;
+                xp = data.xp || 0;
+                crystals = data.crystals || 250;
+                customization = data.customization || { frame: 'default', background: 'dark', icon: '👤' };
+                empire = data.empire || { re: [], cars: [], biz: [] };
+                inventory = data.inventory || { crystals: 250, skins: [], boosters: [], tickets: [], trophies: [], dice: [], stars: [] };
+                portfolio = data.portfolio || { gold: 0, silver: 0, oil: 0, gas: 0, wheat: 0, tech: 0, bank: 0, build: 0 };
+                stocks = data.stocks || { nike: 0, adidas: 0, apple: 0, tesla: 0, mcdonalds: 0, cola: 0 };
+                stockPrices = data.stockPrices || { nike: 100000, adidas: 120000, apple: 250000, tesla: 1000000, mcdonalds: 180000, cola: 80000 };
+                stockInvested = data.stockInvested || { nike: 0, adidas: 0, apple: 0, tesla: 0, mcdonalds: 0, cola: 0 };
+                readBooks = data.readBooks || [];
+                holdDays = data.holdDays || { gold: 0, silver: 0, oil: 0, gas: 0, wheat: 0, tech: 0, bank: 0, build: 0 };
+                newsHistory = data.newsHistory || [];
+                if (data.assets) {
+                    Object.keys(data.assets).forEach(k => {
+                        assets[k].price = data.assets[k].price;
+                        assets[k].history = data.assets[k].history;
+                    });
+                }
+                currentNews = data.currentNews || { text: '📊 Рынок стабилен', effects: {}, remaining: 0 };
+                myLots = data.myLots || [];
+                lastCollect = data.lastCollect || 0;
+                selectedAsset = data.selectedAsset || 'gold';
+                rentRequests = data.rentRequests || [];
+                carRentRequests = data.carRentRequests || [];
+                activeRentals = data.activeRentals || [];
+                if (data.empireItems) {
+                    reItems = data.empireItems.re || reItems;
+                    carItems = data.empireItems.car || carItems;
+                    bizItems = data.empireItems.biz || bizItems;
+                }
+            }
+        }
+        
+        function saveGame() {
+            const data = {
+                balance, capital, day, level, xp, crystals, customization, empire, inventory, portfolio, stocks, stockPrices, stockInvested, readBooks,
+                assets: Object.fromEntries(Object.entries(assets).map(([k, v]) => [k, { price: v.price, history: v.history }])),
+                currentNews, myLots, lastCollect, selectedAsset, rentRequests, carRentRequests, activeRentals, holdDays, newsHistory,
+                empireItems: { re: reItems, car: carItems, biz: bizItems }
+            };
+            localStorage.setItem('fingramSaveV6', JSON.stringify(data));
+        }
+
+        // ==================== ГЛОБАЛЬНЫЕ ДАННЫЕ ====================
+        let balance = 4000, capital = 4000, day = 1;
+        let level = 1, xp = 0;
+        let crystals = 250;
+        let currentPage = 'home';
+        
+        let customization = { frame: 'default', background: 'dark', icon: '👤' };
+        
+        // Акции
+        let stocks = { nike: 0, adidas: 0, apple: 0, tesla: 0, mcdonalds: 0, cola: 0 };
+        let stockPrices = { nike: 100000, adidas: 120000, apple: 250000, tesla: 1000000, mcdonalds: 180000, cola: 80000 };
+        let stockInvested = { nike: 0, adidas: 0, apple: 0, tesla: 0, mcdonalds: 0, cola: 0 };
+        
+        // Биржа (8 активов)
+        const basePrices = { gold: 3000, silver: 1000, oil: 1500, gas: 800, wheat: 500, tech: 2500, bank: 1800, build: 2200 };
+        let assets = {
+            gold: { name: '🥇 Золото', price: 3000, history: [3000] },
+            silver: { name: '🥈 Серебро', price: 1000, history: [1000] },
+            oil: { name: '🛢️ Нефть', price: 1500, history: [1500] },
+            gas: { name: '🔥 Газ', price: 800, history: [800] },
+            wheat: { name: '🌾 Пшеница', price: 500, history: [500] },
+            tech: { name: '📱 IT-акции', price: 2500, history: [2500] },
+            bank: { name: '🏦 Банки', price: 1800, history: [1800] },
+            build: { name: '🏗️ Строительство', price: 2200, history: [2200] }
+        };
+        let portfolio = { gold: 0, silver: 0, oil: 0, gas: 0, wheat: 0, tech: 0, bank: 0, build: 0 };
+        let selectedAsset = 'gold';
+        
+        let currentNews = { text: '📊 Рынок стабилен', effects: {}, remaining: 0 };
+        const newsList = [
+            { text: '📈 Засуха в США', effects: { wheat: 8, gold: 0, silver: 0, oil: 0, gas: 0, tech: -2, bank: 0, build: -2 } },
+            { text: '📉 Кризис в экономике', effects: { gold: 5, tech: -8, oil: -5, gas: -3, silver: -2, wheat: -3, bank: -10, build: -7 } },
+            { text: '📈 Конфликт на Ближнем Востоке', effects: { oil: 6, gas: 4, gold: 3, silver: 2, wheat: -2, tech: -2, bank: -2, build: 0 } },
+            { text: '📉 Тёплая зима в Европе', effects: { gas: -8, oil: -2, gold: 0, silver: 0, wheat: 0, tech: 0, bank: 0, build: 0 } },
+            { text: '📈 Снижение ставки ЦБ', effects: { gold: 2, silver: 2, oil: 3, gas: 3, wheat: 2, tech: 4, bank: 8, build: 6 } },
+            { text: '📈 Рост спроса на технологии', effects: { tech: 6, gold: -1, silver: -1, oil: -1, gas: -1, wheat: 0, bank: 2, build: 0 } },
+            { text: '📈 Банки отчитались о прибыли', effects: { bank: 7, tech: 2, gold: -1, silver: 0, oil: 0, gas: 0, wheat: 0, build: 2 } },
+            { text: '📉 Строительный сектор падает', effects: { build: -8, bank: -3, oil: -2, gas: 0, wheat: 0, tech: 0, gold: 2, silver: 1 } }
+        ];
+        
+        // Империя
+        let empire = { re: [], cars: [], biz: [] };
+        let lastCollect = 0;
+        let reItems = [
+            { icon: '🏢', name: 'Студия', price: 10000, inc: 200, level: 1 },
+            { icon: '🏢', name: '1-к квартира', price: 16000, inc: 320, level: 1 },
+            { icon: '🏢', name: '2-к квартира', price: 24000, inc: 480, level: 1 },
+            { icon: '🏢', name: '3-к квартира', price: 36000, inc: 720, level: 1 },
+            { icon: '🏠', name: 'Дом', price: 60000, inc: 1200, level: 1 },
+            { icon: '🏡', name: 'Таунхаус', price: 50000, inc: 1000, level: 1 },
+            { icon: '🏰', name: 'Замок', price: 200000, inc: 4000, level: 1 },
+            { icon: '🏬', name: 'Офис', price: 100000, inc: 2000, level: 1 },
+            { icon: '🏭', name: 'Склад', price: 40000, inc: 800, level: 1 },
+            { icon: '🌆', name: 'Пентхаус', price: 160000, inc: 3200, level: 1 }
+        ];
+        let carItems = [
+            { icon: '🚗', name: 'Lada Granta', price: 6000, inc: 120, level: 1 },
+            { icon: '🚗', name: 'Kia Rio', price: 10000, inc: 200, level: 1 },
+            { icon: '🚙', name: 'Hyundai Creta', price: 16000, inc: 320, level: 1 },
+            { icon: '🚙', name: 'Toyota Camry', price: 24000, inc: 480, level: 1 },
+            { icon: '🚘', name: 'BMW 3', price: 40000, inc: 800, level: 1 },
+            { icon: '🚘', name: 'Mercedes E', price: 60000, inc: 1200, level: 1 },
+            { icon: '🏎️', name: 'Porsche 911', price: 120000, inc: 2400, level: 1 },
+            { icon: '🏎️', name: 'Lamborghini', price: 300000, inc: 6000, level: 1 }
+        ];
+        let bizItems = [
+            { icon: '☕', name: 'Кофейня', price: 8000, inc: 160, level: 1, customName: '' },
+            { icon: '🍕', name: 'Пиццерия', price: 16000, inc: 320, level: 1, customName: '' },
+            { icon: '🍔', name: 'Бургерная', price: 14000, inc: 280, level: 1, customName: '' },
+            { icon: '🍣', name: 'Суши-бар', price: 20000, inc: 400, level: 1, customName: '' },
+            { icon: '🍜', name: 'Ресторан', price: 40000, inc: 800, level: 1, customName: '' },
+            { icon: '🏪', name: 'Магазин', price: 12000, inc: 240, level: 1, customName: '' },
+            { icon: '🛒', name: 'Супермаркет', price: 50000, inc: 1000, level: 1, customName: '' },
+            { icon: '💻', name: 'IT-стартап', price: 30000, inc: 600, level: 1, customName: '' },
+            { icon: '📱', name: 'Разработка игр', price: 60000, inc: 1200, level: 1, customName: '' },
+            { icon: '🏭', name: 'Завод', price: 200000, inc: 4000, level: 1, customName: '' }
+        ];
+        
+        // Аренда
+        let rentRequests = [];
+        let carRentRequests = [];
+        let activeRentals = [];
+        
+        function generateRentRequests() {
+            const types = [
+                { name: 'Студия', basePrice: 200 },
+                { name: '1-к квартира', basePrice: 320 },
+                { name: '2-к квартира', basePrice: 480 },
+                { name: '3-к квартира', basePrice: 720 },
+                { name: 'Дом', basePrice: 1200 },
+                { name: 'Таунхаус', basePrice: 1000 },
+                { name: 'Замок', basePrice: 4000 },
+                { name: 'Офис', basePrice: 2000 },
+                { name: 'Склад', basePrice: 800 },
+                { name: 'Пентхаус', basePrice: 3200 }
+            ];
+            const carTypes = [
+                { name: 'Lada Granta', basePrice: 120 },
+                { name: 'Kia Rio', basePrice: 200 },
+                { name: 'Hyundai Creta', basePrice: 320 },
+                { name: 'Toyota Camry', basePrice: 480 },
+                { name: 'BMW 3', basePrice: 800 },
+                { name: 'Mercedes E', basePrice: 1200 },
+                { name: 'Porsche 911', basePrice: 2400 },
+                { name: 'Lamborghini', basePrice: 6000 }
+            ];
+            const names = ['🧑 Бизнесмен', '👩 Студентка', '🧔 Семьянин', '👴 Пенсионер', '👨‍💼 IT-спец', '👩‍⚕️ Врач'];
+            
+            rentRequests = [];
+            for (let i = 0; i < 5; i++) {
+                const typeData = types[Math.floor(Math.random() * types.length)];
+                const days = Math.floor(Math.random() * 5) + 1;
+                const variation = 0.9 + Math.random() * 0.2;
+                const pricePerDay = Math.floor(typeData.basePrice * variation);
+                rentRequests.push({
+                    id: Date.now() + i,
+                    from: names[Math.floor(Math.random() * names.length)],
+                    type: typeData.name,
+                    days: days,
+                    price: pricePerDay,
+                    total: pricePerDay * days
+                });
+            }
+            
+            carRentRequests = [];
+            for (let i = 0; i < 5; i++) {
+                const typeData = carTypes[Math.floor(Math.random() * carTypes.length)];
+                const days = Math.floor(Math.random() * 5) + 1;
+                const variation = 0.9 + Math.random() * 0.2;
+                const pricePerDay = Math.floor(typeData.basePrice * variation);
+                carRentRequests.push({
+                    id: Date.now() + 100 + i,
+                    from: names[Math.floor(Math.random() * names.length)],
+                    type: typeData.name,
+                    days: days,
+                    price: pricePerDay,
+                    total: pricePerDay * days
+                });
+            }
+        }
+        
+        const books = [
+            'Самый богатый человек в Вавилоне', 'Богатый папа, бедный папа', 'Психология денег',
+            'Думай и богатей', 'Путь к финансовой свободе', 'Разумный инвестор',
+            'Маленькая книга победителя рынка', 'Инвестиции для чайников'
+        ];
+        
+        let inventory = { crystals: 250, skins: [], boosters: [], tickets: [], trophies: [], dice: [], stars: [] };
+        let marketLots = [];
+        let myLots = [];
+        let crystalToCoinRate = 20;
+        let coinToCrystalRate = 25;
+        let currentMarketTab = 'chests';
+        
+        const marketPrices = { '💎 Кристалл': { min: 15, max: 30 }, '🎨 Скин': { min: 100, max: 300 }, '📈 Ускоритель': { min: 200, max: 500 }, '💰 Золотой билет': { min: 400, max: 800 }, '🏆 Трофей': { min: 1000, max: 2000 }, '🎲 Кубик удачи': { min: 150, max: 350 }, '🌟 Звезда': { min: 500, max: 1000 } };
+        
+        const chests = [
+            { id: 'noob', name: '📦 Сундук новичка', price: 200, drops: [
+                { item: '💎 Кристалл', min: 1, max: 3, chance: 40 }, { item: '💎 Кристалл', min: 3, max: 8, chance: 25 }, 
+                { item: '🎨 Скин', min: 1, max: 1, chance: 35 }
+            ]},
+            { id: 'invest', name: '🎁 Сундук инвестора', price: 500, drops: [
+                { item: '💎 Кристалл', min: 3, max: 10, chance: 35 }, { item: '💎 Кристалл', min: 10, max: 20, chance: 25 },
+                { item: '📈 Ускоритель', min: 1, max: 1, chance: 25 }, { item: '🎲 Кубик удачи', min: 1, max: 1, chance: 15 }
+            ]},
+            { id: 'mega', name: '💎 Мега-сундук', price: 1500, drops: [
+                { item: '💎 Кристалл', min: 10, max: 30, chance: 35 }, { item: '💎 Кристалл', min: 30, max: 50, chance: 25 },
+                { item: '💰 Золотой билет', min: 1, max: 1, chance: 25 }, { item: '🌟 Звезда', min: 1, max: 1, chance: 15 }
+            ]}
+        ];
+        
+        const avatarIcons = ['👤', '🐯', '🦁', '🐶', '🦊', '🕷️', '🦸', '🐱', '🐼', '🐧', '🦉', '🐉'];
+        
+        // ==================== РЕНДЕР ====================
+        function render() {
+            const app = document.getElementById('appContainer');
+            let html = '';
+            
+            html += `<div id="home-page" class="page ${currentPage === 'home' ? 'active' : ''}">
+                <div class="card" style="text-align:center"><h1>Финансовая грамотность <span style="color:#FBBF24">для школьников</span></h1><p style="color:#94A3B8">Управляй деньгами и строй империю!</p><button class="btn" data-go="learn">📚 Обучение</button><button class="btn btn-secondary" data-go="stocks">📈 Акции</button></div>
+                <div class="grid"><div class="card"><h3>📚</h3><p>10 уроков</p></div><div class="card"><h3>📈</h3><p>Акции</p></div><div class="card"><h3>🏪</h3><p>Маркет</p></div><div class="card"><h3>🏠</h3><p>Аренда</p></div></div>
+                <div class="card"><div style="display:flex; justify-content:space-around"><div><span class="stat-value">${balance}</span><br>🪙</div><div><span class="stat-value">${crystals}</span><br>💎</div><div><span class="stat-value">${capital}</span><br>💼</div></div></div>
+            </div>`;
+            
+            if (currentPage === 'learn') {
+                html += `<div id="learn-page" class="page active"><h2 style="color:#FBBF24; margin-bottom:15px">📚 Обучение</h2>
+                    <div class="card"><h4>📊 Бюджет</h4><p style="line-height:1.7; color:#CBD5E1">Бюджет — это твой финансовый план. Правило 50/30/20: 50% доходов трать на необходимое, 30% — на желания, 20% — откладывай и инвестируй.</p></div>
+                    <div class="card"><h4>🛡️ Подушка безопасности</h4><p style="line-height:1.7; color:#CBD5E1">Это твой финансовый резерв на случай форс-мажора. Оптимальный размер — 3-6 месяцев расходов.</p></div>
+                    <div class="card"><h4>📈 Инфляция</h4><p style="line-height:1.7; color:#CBD5E1">Инфляция — это устойчивый рост цен. Чтобы сохранить капитал, нужно инвестировать.</p></div>
+                    <div class="card"><h4>🏦 Вклады</h4><p style="line-height:1.7; color:#CBD5E1">Вклад — деньги под процент. С 14 лет можно открыть с согласия родителей.</p></div>
+                    <div class="card"><h4>💳 Кредиты</h4><p style="line-height:1.7; color:#CBD5E1">Кредит — деньги банка, которые нужно вернуть с процентами. Не бери на развлечения.</p></div>
+                    <div class="card"><h4>📊 Акции</h4><p style="line-height:1.7; color:#CBD5E1">Акция — доля в компании. Доход от роста цены и дивидендов.</p></div>
+                    <div class="card"><h4>📜 Облигации</h4><p style="line-height:1.7; color:#CBD5E1">Облигация — долг компании или государства. Надёжнее акций.</p></div>
+                    <div class="card"><h4>🧺 Диверсификация</h4><p style="line-height:1.7; color:#CBD5E1">Не клади все яйца в одну корзину. Распределяй по разным активам.</p></div>
+                    <div class="card"><h4>🚫 Мошенники</h4><p style="line-height:1.7; color:#CBD5E1">Никогда не сообщай данные карты. Не переходи по подозрительным ссылкам.</p></div>
+                    <div class="card"><h4>❄️ Сложный процент</h4><p style="line-height:1.7; color:#CBD5E1">Проценты на проценты. Время — твой главный союзник.</p></div>
+                </div>`;
+            } else { html += `<div id="learn-page" class="page"></div>`; }
+            
+            html += `<div id="books-page" class="page ${currentPage === 'books' ? 'active' : ''}"><h2 style="color:#FBBF24">📖 Книги</h2><div class="grid">${books.map((b, i) => `<div class="card"><h3>${b}</h3><button class="btn-small read-btn" data-book="${i}" ${readBooks.includes(i) ? 'disabled' : ''}>${readBooks.includes(i) ? '✓ Прочитано' : '✓ Прочитал (+100🪙)'}</button></div>`).join('')}</div></div>`;
+            
+            const totalStockIncome = Object.entries(stockInvested).reduce((s, [k, v]) => s + v * 0.02, 0);
+            html += `<div id="stocks-page" class="page ${currentPage === 'stocks' ? 'active' : ''}"><h2 style="color:#FBBF24">📈 Акции</h2>
+                <div class="card"><p>💼 Вложено: ${Object.values(stockInvested).reduce((a,b)=>a+b,0)} 🪙</p><p class="income-badge">📈 Доход: ${Math.floor(totalStockIncome)} 🪙 / 10 мин (2%)</p></div>
+                <div class="grid">
+                    ${Object.entries(stockPrices).map(([k, price]) => {
+                        const names = { nike: '👟 Nike', adidas: '👟 Adidas', apple: '🍎 Apple', tesla: '🚗 Tesla', mcdonalds: '🍔 McDonald\'s', cola: '🥤 Coca-Cola' };
+                        return `<div class="card"><h4>${names[k]}</h4><p>${price.toLocaleString()} 🪙</p><p>Вложено: ${stockInvested[k].toLocaleString()} 🪙</p><input type="number" id="invest-${k}" placeholder="Сумма" min="1"><button class="btn-small buy-stock" data-stock="${k}">Купить часть</button></div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+            
+            html += `<div id="exchange-page" class="page ${currentPage === 'exchange' ? 'active' : ''}"><h2 style="color:#FBBF24">🛢️ Биржа</h2><div class="card"><p>🪙 ${balance} | 📅 День ${day}</p><div class="news-banner"><strong>📰 ${currentNews.text}</strong> ${currentNews.remaining > 0 ? `(ещё ${currentNews.remaining} дн.)` : ''}</div><select id="assetSelect">${Object.keys(assets).map(k => `<option value="${k}" ${k === selectedAsset ? 'selected' : ''}>${assets[k].name}</option>`).join('')}</select><canvas id="priceChart" width="300" height="180" style="margin:10px 0"></canvas><div class="chart-axis-label"><span>◀ День 1</span><span>День ${assets[selectedAsset].history.length} ▶</span></div><div class="grid">${Object.entries(assets).map(([k,v]) => `<div class="card"><h4>${v.name}</h4><p>${Math.round(v.price)} 🪙</p><p>У тебя: ${portfolio[k]} ${holdDays[k] > 0 ? `<span class="hold-days-badge">${holdDays[k]}д</span>` : ''}</p><button class="btn-small buy-btn" data-k="${k}">Купить</button><button class="btn-small btn-secondary sell-btn" data-k="${k}">Продать</button></div>`).join('')}</div><button class="btn" id="nextDayBtn">📅 Следующий день (-1🪙)</button></div></div>`;
+            
+            const income = empire.re.reduce((s,i)=>s+i.inc*i.level,0) + empire.cars.reduce((s,i)=>s+i.inc*i.level,0) + empire.biz.reduce((s,i)=>s+i.inc*i.level,0);
+            html += `<div id="empire-page" class="page ${currentPage === 'empire' ? 'active' : ''}"><h2 style="color:#FBBF24">🏢 Империя</h2><div class="card"><p>💰 ${balance}</p><p>📈 Доход: ${income}/7 мин</p><button class="btn" id="collectBtn">💵 Собрать</button></div>
+                <h3>🏠 Недвижимость</h3><div class="grid">${reItems.map((i, idx) => `<div class="empire-item"><div class="empire-icon">${i.icon}</div><h4>${i.name}</h4><div class="stars">${'⭐'.repeat(i.level)}</div><p>💰 ${i.price}</p><p class="income-badge">+${i.inc * i.level} / 10 мин (если сдана)</p><button class="btn-small buy-re" data-idx="${idx}">Купить</button>${empire.re.filter(r => r.name === i.name).length > 0 ? `<button class="btn-small upgrade-re" data-idx="${idx}">⬆️ ${Math.floor(i.price * (0.35 + (i.level-1)*0.09))}🪙</button>` : ''}</div>`).join('')}</div>
+                <h3>🚗 Машины</h3><div class="grid">${carItems.map((i, idx) => `<div class="empire-item"><div class="empire-icon">${i.icon}</div><h4>${i.name}</h4><div class="stars">${'⭐'.repeat(i.level)}</div><p>💰 ${i.price}</p><p class="income-badge">+${i.inc * i.level} / 10 мин (если сдана)</p><button class="btn-small buy-car" data-idx="${idx}">Купить</button>${empire.cars.filter(c => c.name === i.name).length > 0 ? `<button class="btn-small upgrade-car" data-idx="${idx}">⬆️ ${Math.floor(i.price * (0.35 + (i.level-1)*0.09))}🪙</button>` : ''}</div>`).join('')}</div>
+                <h3>🏪 Бизнес (доход всегда, 2% в 10 мин)</h3><div class="grid">${bizItems.map((i, idx) => `<div class="empire-item"><div class="empire-icon">${i.icon}</div><h4>${i.customName || i.name}</h4><div class="stars">${'⭐'.repeat(i.level)}</div><p>💰 ${i.price}</p><p class="income-badge">+${Math.floor(i.price * 0.02)} / 10 мин</p><input type="text" id="bizname-${idx}" placeholder="Название" value="${i.customName || ''}"><button class="btn-small buy-biz" data-idx="${idx}">Купить</button>${empire.biz.filter(b => b.name === i.name).length > 0 ? `<button class="btn-small upgrade-biz" data-idx="${idx}">⬆️ ${Math.floor(i.price * (0.35 + (i.level-1)*0.09))}🪙</button>` : ''}</div>`).join('')}</div>
+            </div>`;
+            
+            html += `<div id="rent-page" class="page ${currentPage === 'rent' ? 'active' : ''}"><h2 style="color:#FBBF24">🏠 Аренда</h2>
+                <button class="btn btn-secondary" id="refreshRent">🔄 Обновить запросы</button>
+                <h3>📋 Запросы на недвижимость</h3>
+                <div id="rentRequests">${rentRequests.map(r => `<div class="rent-request"><p><strong>${r.from}</strong> хочет снять <strong>${r.type}</strong> на ${r.days} дн.</p><p>💰 ${r.price} 🪙/день (всего: ${r.total} 🪙)</p><select id="rent-select-${r.id}" class="rent-select">${empire.re.filter(obj => obj.name === r.type).map((obj, i) => `<option value="${i}">${obj.name} (⭐${obj.level})</option>`).join('')}</select><button class="btn-small accept-rent" data-id="${r.id}" data-type="${r.type}" data-category="re">Сдать</button></div>`).join('')}</div>
+                <h3>🚗 Запросы на машины</h3>
+                <div id="carRentRequests">${carRentRequests.map(r => `<div class="rent-request"><p><strong>${r.from}</strong> хочет арендовать <strong>${r.type}</strong> на ${r.days} дн.</p><p>💰 ${r.price} 🪙/день (всего: ${r.total} 🪙)</p><select id="car-rent-select-${r.id}" class="rent-select">${empire.cars.filter(obj => obj.name === r.type).map((obj, i) => `<option value="${i}">${obj.name} (⭐${obj.level})</option>`).join('')}</select><button class="btn-small accept-rent" data-id="${r.id}" data-type="${r.type}" data-category="cars">Сдать</button></div>`).join('')}</div>
+                <h3>📊 Активные аренды</h3>
+                <div id="activeRentals">${activeRentals.map((a, i) => { const timeLeft = Math.max(0, Math.floor((a.endTime - Date.now())/60000)); return `<div class="card"><p>${a.type} сдана ${a.from} на ${a.days} дн.</p><p>💰 Доход: ${a.price} 🪙/день</p><p>⏳ Осталось: ${timeLeft} мин</p></div>`; }).join('')}</div>
+            </div>`;
+            
+            html += `<div id="market-page" class="page ${currentPage === 'market' ? 'active' : ''}"><h2 style="color:#FBBF24; margin-bottom:15px">🏪 Маркет</h2><div style="display:flex; gap:5px; margin-bottom:15px; flex-wrap:wrap"><button class="btn-small market-tab active" data-mtab="chests">🎁 Ящики</button><button class="btn-small market-tab" data-mtab="market">💎 Торговля</button><button class="btn-small market-tab" data-mtab="exchange">💱 Обменник (6%)</button><button class="btn-small market-tab" data-mtab="inventory">📦 Инвентарь</button><button class="btn-small market-tab" data-mtab="myLots">📤 Мои лоты</button></div><div class="card" style="background:#0F172A; padding:12px; margin-bottom:15px"><p style="color:#94A3B8; font-size:0.9rem">📊 Рыночные цены: 💎15-30 | 🎨100-300 | 📈200-500 | 💰400-800 | 🎲150-350 | 🌟500-1000</p></div><div id="marketContent"></div></div>`;
+            
+            html += `<div id="custom-page" class="page ${currentPage === 'custom' ? 'active' : ''}"><h2 style="color:#FBBF24">🎨 Кастомизация</h2><div class="card"><h3>Аватарки</h3><div class="grid" id="avatarGrid"></div><h3 style="margin-top:20px">Рамки</h3><div class="grid"><div class="card"><div class="frame-preview">${customization.icon}</div><p>Обычная</p><button class="btn-small buy-frame" data-frame="default" data-price="0">Бесплатно</button></div><div class="card"><div class="frame-preview silver">${customization.icon}</div><p>Серебряная</p><button class="btn-small buy-frame" data-frame="silver" data-price="50">50 💎</button></div><div class="card"><div class="frame-preview gold">${customization.icon}</div><p>Золотая</p><button class="btn-small buy-frame" data-frame="gold" data-price="200">200 💎</button></div><div class="card"><div class="frame-preview neon">${customization.icon}</div><p>Неоновая</p><button class="btn-small buy-frame" data-frame="neon" data-price="500">500 💎</button></div></div><h3 style="margin-top:20px">Фоны</h3><div class="grid"><div class="card"><p>⚫ Тёмный</p><button class="btn-small buy-bg" data-bg="dark" data-price="0">Бесплатно</button></div><div class="card"><p>🌌 Космос</p><button class="btn-small buy-bg" data-bg="cosmic" data-price="100">100 💎</button></div><div class="card"><p>💵 Деньги</p><button class="btn-small buy-bg" data-bg="money" data-price="150">150 💎</button></div><div class="card"><p>🔥 Огонь</p><button class="btn-small buy-bg" data-bg="fire" data-price="300">300 💎</button></div></div></div></div>`;
+            
+            html += `<div id="news-page" class="page ${currentPage === 'news' ? 'active' : ''}"><h2 style="color:#FBBF24">📰 Новости</h2><div id="newsHistoryContainer">${newsHistory.slice(0, 10).map(n => {
+                const effectsText = Object.entries(n.effects).filter(([k,v])=>v!==0).map(([k,v])=>`${assets[k]?.name || k}: ${v>0?'+'+v:v}%`).join(', ');
+                return `<div class="news-item" data-effects='${JSON.stringify(n.effects)}'><strong>День ${n.day}:</strong> ${n.text}<div class="news-effects">${effectsText || 'Нейтральная новость'}</div></div>`;
+            }).join('')}</div></div>`;
+            
+            const frameClass = customization.frame === 'silver' ? 'silver' : (customization.frame === 'gold' ? 'gold' : (customization.frame === 'neon' ? 'neon' : ''));
+            html += `<div id="profile-page" class="page ${currentPage === 'profile' ? 'active' : ''}"><h2 style="color:#FBBF24">👤 Профиль</h2><div class="card" style="text-align:center"><div class="frame-preview ${frameClass}">${customization.icon}</div><h3>Игрок</h3><p><span class="level-badge">Уровень ${level}</span></p><div class="progress-bar"><div class="progress-fill" style="width:${(xp/5000)*100}%"></div></div><p>${xp}/5000 XP</p><div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:20px"><div><span class="stat-value">${balance}</span><br>🪙</div><div><span class="stat-value">${crystals}</span><br>💎</div><div><span class="stat-value">${capital}</span><br>💼</div></div></div><div class="card" style="margin-top:15px"><h3 style="color:#FBBF24">🏢 Империя</h3>
+                <p><strong>🏠 Недвижимость (${empire.re.length}):</strong> ${empire.re.map(r => `${r.icon} ${r.name} ⭐${r.level}`).join(', ') || 'Нет'}</p>
+                <p><strong>🚗 Машины (${empire.cars.length}):</strong> ${empire.cars.map(c => `${c.icon} ${c.name} ⭐${c.level}`).join(', ') || 'Нет'}</p>
+                <p><strong>🏪 Бизнесы (${empire.biz.length}):</strong> ${empire.biz.map(b => `${b.icon} ${b.customName || b.name} ⭐${b.level}`).join(', ') || 'Нет'}</p>
+                <p class="income-badge">📈 Доход: ${income} 🪙/10 мин (с аренды) + ${empire.biz.reduce((s,b)=>s+Math.floor(b.price*0.02),0)} 🪙/10 мин (бизнес)</p></div><div class="card" style="margin-top:15px"><h3 style="color:#FBBF24">📦 Инвентарь</h3><p>💎 Кристаллы: ${inventory.crystals}</p><p>🎨 Скины: ${inventory.skins.length}</p><p>📈 Ускорители: ${inventory.boosters.length}</p><p>💰 Билеты: ${inventory.tickets.length}</p><p>🎲 Кубики: ${inventory.dice.length}</p><p>🌟 Звёзды: ${inventory.stars.length}</p></div></div>`;
+            
+            app.innerHTML = html;
+            if (currentPage === 'custom') renderAvatars();
+            if (currentPage === 'market') renderMarketContent();
+            if (currentPage === 'rent') attachRentEvents();
+            if (currentPage === 'news') attachNewsEvents();
+            attachEvents();
+            if (currentPage === 'exchange') drawChart();
+            updateAllBalances();
+            saveGame();
+        }
+
+        function renderAvatars() {
+            const grid = document.getElementById('avatarGrid');
+            grid.innerHTML = avatarIcons.map(icon => `<div class="card" style="text-align:center"><div style="font-size:3rem">${icon}</div><button class="btn-small buy-avatar" data-icon="${icon}" data-price="50">50 💎</button></div>`).join('');
+        }
+
+        function renderMarketContent() {
+            const container = document.getElementById('marketContent');
+            if (!container) return;
+            if (currentMarketTab === 'chests') { container.innerHTML = `<div class="grid">${chests.map(c => `<div class="chest-card" data-chest='${JSON.stringify(c)}'><div class="chest-icon">${c.name.split(' ')[0]}</div><h4>${c.name}</h4><p>${c.price} 🪙</p><button class="btn-small open-chest">Открыть</button></div>`).join('')}</div>`; }
+            else if (currentMarketTab === 'market') { container.innerHTML = `<button class="btn btn-secondary" id="refreshMarket">🔄 Обновить</button><div class="grid">${marketLots.map(l => `<div class="card"><div>${l.seller}</div><div style="font-size:1.3rem">${l.item} x${l.count}</div><div class="income-badge">${l.price} 💎</div><button class="btn-small buy-lot" data-lot='${JSON.stringify(l)}'>Купить</button></div>`).join('')}</div>`; }
+            else if (currentMarketTab === 'exchange') { container.innerHTML = `<div class="card"><h3>Курс: 1 💎 = ${crystalToCoinRate} 🪙 (куп) / ${coinToCrystalRate} 🪙 (прод)</h3><p style="color:#EF4444">Комиссия обмена: 6%</p><h4>💎 → 🪙 Продать</h4><input type="number" id="sellCrystals" value="1" min="1" max="${inventory.crystals}"><p>Получите: <span id="sellResult">0</span> 🪙</p><button class="btn" id="sellCrystalsBtn">Продать</button><h4 style="margin-top:20px">🪙 → 💎 Купить</h4><input type="number" id="buyCrystals" value="1" min="1"><p>Стоимость: <span id="buyResult">0</span> 🪙</p><button class="btn" id="buyCrystalsBtn">Купить</button></div>`; setTimeout(() => { const si = document.getElementById('sellCrystals'); if(si) si.addEventListener('input', () => document.getElementById('sellResult').textContent = Math.floor((parseInt(si.value)||0)*crystalToCoinRate*0.94)); const bi = document.getElementById('buyCrystals'); if(bi) bi.addEventListener('input', () => document.getElementById('buyResult').textContent = (parseInt(bi.value)||0)*coinToCrystalRate); document.getElementById('sellCrystalsBtn')?.addEventListener('click', () => { const a = parseInt(document.getElementById('sellCrystals').value)||0; if(a>inventory.crystals) return alert('Недостаточно!'); inventory.crystals -= a; balance += Math.floor(a*crystalToCoinRate*0.94); updateAllBalances(); render(); }); document.getElementById('buyCrystalsBtn')?.addEventListener('click', () => { const a = parseInt(document.getElementById('buyCrystals').value)||0; const c = a*coinToCrystalRate; if(c>balance) return alert('Недостаточно!'); balance -= c; inventory.crystals += a; updateAllBalances(); render(); }); }, 50); }
+            else if (currentMarketTab === 'inventory') { container.innerHTML = `<div class="card"><h3>💎 Кристаллы: ${inventory.crystals}</h3></div><div class="card"><h4>🎨 Скины: ${inventory.skins.length}</h4></div><div class="card"><h4>📈 Ускорители: ${inventory.boosters.length}</h4></div><div class="card"><h4>💰 Билеты: ${inventory.tickets.length}</h4></div><div class="card"><h4>🎲 Кубики: ${inventory.dice.length}</h4></div><div class="card"><h4>🌟 Звёзды: ${inventory.stars.length}</h4></div><div class="card"><h4>📤 Выставить лот</h4><select id="sellItemType"><option value="💎 Кристалл">💎 Кристалл</option><option value="🎨 Скин">🎨 Скин</option><option value="📈 Ускоритель">📈 Ускоритель</option><option value="💰 Золотой билет">💰 Золотой билет</option><option value="🎲 Кубик удачи">🎲 Кубик удачи</option></select><input type="number" id="sellItemCount" placeholder="Количество" min="1" value="1"><input type="number" id="sellItemPrice" placeholder="Общая цена в 🪙"><button class="btn" id="createLotBtn">Выставить</button></div>`; document.getElementById('createLotBtn')?.addEventListener('click', () => { const type = document.getElementById('sellItemType').value; const count = parseInt(document.getElementById('sellItemCount').value)||0; const price = parseInt(document.getElementById('sellItemPrice').value)||0; if(createLot(type, count, price)) { renderMarketContent(); updateAllBalances(); } }); }
+            else if (currentMarketTab === 'myLots') { if(myLots.length===0) container.innerHTML = `<div class="card"><p>Нет лотов</p></div>`; else container.innerHTML = `<div class="grid">${myLots.map(l => `<div class="card"><h4>${l.item} x${l.count}</h4><p class="income-badge">${l.price} 🪙</p><button class="btn-small btn-secondary cancel-lot" data-id="${l.id}">Отменить</button></div>`).join('')}</div>`; document.querySelectorAll('.cancel-lot').forEach(b => b.addEventListener('click', () => { const id = parseFloat(b.dataset.id); const lot = myLots.find(l => l.id===id); if(lot) { if(lot.item==='💎 Кристалл') inventory.crystals += lot.count; else if(lot.item==='🎨 Скин') for(let i=0;i<lot.count;i++) inventory.skins.push('🎨 Скин'); else if(lot.item==='📈 Ускоритель') for(let i=0;i<lot.count;i++) inventory.boosters.push('📈 Ускоритель'); else if(lot.item==='💰 Золотой билет') for(let i=0;i<lot.count;i++) inventory.tickets.push('💰 Золотой билет'); else if(lot.item==='🎲 Кубик удачи') for(let i=0;i<lot.count;i++) inventory.dice.push('🎲 Кубик удачи'); myLots = myLots.filter(l => l.id!==id); updateAllBalances(); renderMarketContent(); } })); }
+            attachMarketEvents();
+        }
+
+        function attachNewsEvents() {
+            document.querySelectorAll('.news-item').forEach(item => {
+                item.onclick = () => {
+                    const effectsDiv = item.querySelector('.news-effects');
+                    effectsDiv.classList.toggle('show');
+                };
+            });
+        }
+
+        function attachRentEvents() {
+            document.querySelectorAll('.accept-rent').forEach(b => {
+                b.onclick = () => {
+                    const id = parseFloat(b.dataset.id);
+                    const type = b.dataset.type;
+                    const category = b.dataset.category;
+                    let request, empireArray, requestArray;
+                    
+                    if (category === 're') {
+                        request = rentRequests.find(r => r.id === id);
+                        empireArray = empire.re;
+                        requestArray = rentRequests;
+                    } else {
+                        request = carRentRequests.find(r => r.id === id);
+                        empireArray = empire.cars;
+                        requestArray = carRentRequests;
+                    }
+                    
+                    if (!request) return;
+                    
+                    const select = document.getElementById(`${category === 're' ? 'rent' : 'car-rent'}-select-${id}`);
+                    const objIndex = parseInt(select.value);
+                    const obj = empireArray.filter(o => o.name === type)[objIndex];
+                    
+                    if (!obj) { alert(`У вас нет ${type}!`); return; }
+                    
+                    if (category === 're') {
+                        empire.re = empire.re.filter(o => o !== obj);
+                        rentRequests = rentRequests.filter(r => r.id !== id);
+                    } else {
+                        empire.cars = empire.cars.filter(o => o !== obj);
+                        carRentRequests = carRentRequests.filter(r => r.id !== id);
+                    }
+                    
+                    activeRentals.push({
+                        ...request,
+                        obj: obj,
+                        endTime: Date.now() + request.days * 600000
+                    });
+                    
+                    balance += request.total;
+                    updateAllBalances();
+                    render();
+                    saveGame();
+                    alert(`Сдано в аренду! +${request.total} 🪙`);
+                };
+            });
+            
+            document.getElementById('refreshRent').onclick = () => {
+                const now = Date.now();
+                if (now - lastRentRefresh < 30000) {
+                    alert('Обновлять можно раз в 30 секунд!');
+                    return;
+                }
+                lastRentRefresh = now;
+                generateRentRequests();
+                render();
+            };
+        }
+
+        function openChest(chest) { if(balance < chest.price) return alert('Недостаточно!'); balance -= chest.price; const rand = Math.random()*100; let cum=0, selected=chest.drops[0]; for(const d of chest.drops) { cum+=d.chance; if(rand<cum) { selected=d; break; } } const count = Math.floor(Math.random()*(selected.max-selected.min+1))+selected.min; if(selected.item.includes('Кристалл')) { inventory.crystals += count; alert(`+${count} 💎`); } else if(selected.item.includes('Скин')) { for(let i=0;i<count;i++) inventory.skins.push('🎨 Скин'); alert(`+${count} 🎨 Скин`); } else if(selected.item.includes('Ускоритель')) { for(let i=0;i<count;i++) inventory.boosters.push('📈 Ускоритель'); alert(`+${count} 📈 Ускоритель`); } else if(selected.item.includes('Билет')) { for(let i=0;i<count;i++) inventory.tickets.push('💰 Золотой билет'); alert(`+${count} 💰 Билет`); } else if(selected.item.includes('Кубик')) { for(let i=0;i<count;i++) inventory.dice.push('🎲 Кубик удачи'); alert(`+${count} 🎲 Кубик`); } else if(selected.item.includes('Звезда')) { for(let i=0;i<count;i++) inventory.stars.push('🌟 Звезда'); alert(`+${count} 🌟 Звезда`); } updateAllBalances(); render(); saveGame(); }
+
+        function drawChart() {
+            const canvas = document.getElementById('priceChart');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const hist = assets[selectedAsset].history;
+            const w = 300, h = 180;
+            canvas.width = w; canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            if(hist.length < 2) return;
+            const max = Math.max(...hist), min = Math.min(...hist), range = max - min || 1;
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.5;
+            for(let i = 0; i <= 4; i++) { const y = 20 + (h - 40) * (i / 4); ctx.beginPath(); ctx.moveTo(35, y); ctx.lineTo(w - 10, y); ctx.stroke(); ctx.fillStyle = '#94A3B8'; ctx.font = '9px Arial'; ctx.fillText(Math.round(max - (i/4)*range) + '🪙', 2, y+3); }
+            ctx.beginPath(); ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+            hist.forEach((p, i) => { const x = 35 + (i / (hist.length - 1)) * (w - 45); const y = 20 + ((max - p) / range) * (h - 40); if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke();
+            ctx.fillStyle = '#FBBF24'; hist.forEach((p, i) => { const x = 35 + (i / (hist.length - 1)) * (w - 45); const y = 20 + ((max - p) / range) * (h - 40); ctx.beginPath(); ctx.arc(x, y, 3, 0, 2*Math.PI); ctx.fill(); });
+        }
+        
+        function updateAllBalances() { document.getElementById('mobileBalance').textContent = balance; document.getElementById('mobileCrystals').textContent = inventory.crystals; document.getElementById('mobileLevel').textContent = `Ур. ${level}`; }
+        function createLot(type, count, price) { const ppu = price/count; const range = marketPrices[type]; if(range && (ppu<range.min || ppu>range.max)) { alert(`Цена должна быть от ${range.min} до ${range.max}!`); return false; } if(type==='💎 Кристалл') { if(inventory.crystals<count) { alert('Недостаточно!'); return false; } inventory.crystals -= count; } else if(type==='🎨 Скин') { if(inventory.skins.length<count) { alert('Недостаточно!'); return false; } for(let i=0;i<count;i++) inventory.skins.pop(); } else if(type==='📈 Ускоритель') { if(inventory.boosters.length<count) { alert('Недостаточно!'); return false; } for(let i=0;i<count;i++) inventory.boosters.pop(); } else if(type==='💰 Золотой билет') { if(inventory.tickets.length<count) { alert('Недостаточно!'); return false; } for(let i=0;i<count;i++) inventory.tickets.pop(); } else if(type==='🎲 Кубик удачи') { if(inventory.dice.length<count) { alert('Недостаточно!'); return false; } for(let i=0;i<count;i++) inventory.dice.pop(); } myLots.push({ id: Date.now()+Math.random(), item: type, count, price }); alert('Лот выставлен!'); saveGame(); return true; }
+        function attachMarketEvents() {
+            document.querySelectorAll('.open-chest').forEach(b => { b.onclick = (e) => { e.stopPropagation(); openChest(JSON.parse(b.closest('.chest-card').dataset.chest)); }; });
+            document.querySelectorAll('.chest-card').forEach(c => { c.onclick = () => openChest(JSON.parse(c.dataset.chest)); });
+            document.querySelectorAll('.buy-lot').forEach(b => { b.onclick = () => { const lot = JSON.parse(b.dataset.lot); if(crystals < lot.price) return alert('Недостаточно кристаллов!'); crystals -= lot.price; if(lot.item.includes('Кристалл')) inventory.crystals += lot.count; else if(lot.item.includes('Скин')) for(let i=0;i<lot.count;i++) inventory.skins.push('🎨 Скин'); else if(lot.item.includes('Ускоритель')) for(let i=0;i<lot.count;i++) inventory.boosters.push('📈 Ускоритель'); else if(lot.item.includes('Билет')) for(let i=0;i<lot.count;i++) inventory.tickets.push('💰 Золотой билет'); else if(lot.item.includes('Кубик')) for(let i=0;i<lot.count;i++) inventory.dice.push('🎲 Кубик удачи'); marketLots = marketLots.filter(l => l.id!==lot.id); updateAllBalances(); render(); saveGame(); }; });
+            document.getElementById('refreshMarket')?.addEventListener('click', () => { generateMarket(); renderMarketContent(); });
+        }
+        function generateMarket() { const sellers = ['🧑 Investor','👩 Trader','🧑 CryptoKing']; const items = [{ name:'💎 Кристалл', count:[5,20], base:20 },{ name:'🎨 Скин', count:[1,2], base:150 },{ name:'📈 Ускоритель', count:[1,1], base:300 }]; marketLots = []; for(let i=0;i<6;i++) { const s = sellers[Math.floor(Math.random()*sellers.length)]; const it = items[Math.floor(Math.random()*items.length)]; const c = Math.floor(Math.random()*(it.count[1]-it.count[0]+1))+it.count[0]; const p = Math.floor(it.base*c*(0.9+Math.random()*0.3)); marketLots.push({ id:i, seller:s, item:it.name, count:c, price:p }); } }
+        function attachEvents() {
+            document.querySelectorAll('[data-page]').forEach(el => { el.onclick = () => { currentPage = el.dataset.page; document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); el.classList.add('active'); render(); }; });
+            document.querySelectorAll('[data-go]').forEach(el => { el.onclick = () => { currentPage = el.dataset.go; render(); }; });
+            document.querySelectorAll('.market-tab').forEach(t => { t.onclick = () => { document.querySelectorAll('.market-tab').forEach(x => x.classList.remove('active')); t.classList.add('active'); currentMarketTab = t.dataset.mtab; renderMarketContent(); }; });
+            document.querySelectorAll('.buy-btn').forEach(b => { b.onclick = () => { const k = b.dataset.k; if(balance >= assets[k].price) { balance -= assets[k].price; portfolio[k]++; holdDays[k] = 0; render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.querySelectorAll('.sell-btn').forEach(b => { b.onclick = () => { const k = b.dataset.k; if(portfolio[k] > 0) { portfolio[k]--; balance += assets[k].price; holdDays[k] = 0; render(); saveGame(); } else alert('Нет актива!'); }; });
+            document.getElementById('nextDayBtn').onclick = () => { if(balance < 1) return alert('Недостаточно монет!'); balance -= 1; day++;
+                const news1 = newsList[Math.floor(Math.random()*newsList.length)]; 
+                let news2 = newsList[Math.floor(Math.random()*newsList.length)];
+                while(news2.text === news1.text && newsList.length > 1) { news2 = newsList[Math.floor(Math.random()*newsList.length)]; }
+                const combinedEffects = {};
+                Object.keys(news1.effects).forEach(k => combinedEffects[k] = (combinedEffects[k] || 0) + (news1.effects[k] || 0));
+                Object.keys(news2.effects).forEach(k => combinedEffects[k] = (combinedEffects[k] || 0) + (news2.effects[k] || 0));
+                currentNews = { text: `${news1.text} | ${news2.text}`, effects: combinedEffects, remaining: 5 + Math.floor(Math.random()*5) };
+                newsHistory.unshift({ day: day, text: currentNews.text, effects: combinedEffects });
+                if(newsHistory.length > 10) newsHistory.pop();
+                let totalLoss = 0;
+                Object.keys(portfolio).forEach(k => { if(portfolio[k] > 0) { holdDays[k] = (holdDays[k] || 0) + 1; let lossPercent = 0; if(holdDays[k] <= 5) lossPercent = Math.random() * 1 + 1; else if(holdDays[k] <= 11) lossPercent = 5; else lossPercent = 9; const loss = Math.floor(assets[k].price * (lossPercent / 100) * portfolio[k]); balance = Math.max(0, balance - loss); capital = Math.max(0, capital - loss); totalLoss += loss; } else { holdDays[k] = 0; } });
+                Object.keys(assets).forEach(k => { const effect = currentNews.effects[k] || 0; const deviation = (assets[k].price - basePrices[k]) / basePrices[k]; const meanReversion = -deviation * 0.5; const direction = Math.random() > 0.4 ? -1 : 1; const change = effect + direction * (Math.random() * 20 + 5) + meanReversion * 15; assets[k].price = Math.max(50, assets[k].price * (1 + change/100)); assets[k].history.push(assets[k].price); if(assets[k].history.length > 15) assets[k].history.shift(); });
+                render(); saveGame(); if(totalLoss > 0) alert(`⚠️ Износ портфеля: -${totalLoss} 🪙`); };
+            document.getElementById('assetSelect').onchange = (e) => { selectedAsset = e.target.value; drawChart(); };
+            document.querySelectorAll('.buy-re').forEach(b => { b.onclick = () => { const idx = parseInt(b.dataset.idx); const item = reItems[idx]; if(balance >= item.price) { balance -= item.price; empire.re.push({...item}); render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.querySelectorAll('.upgrade-re').forEach(b => { b.onclick = () => { const idx = parseInt(b.dataset.idx); const item = reItems[idx]; const cost = Math.floor(item.price * (0.35 + (item.level-1)*0.09)); if(item.level >= 8) return alert('Максимальный уровень!'); if(balance >= cost) { balance -= cost; item.level++; item.inc = Math.floor(item.price * 0.02); render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.querySelectorAll('.buy-car').forEach(b => { b.onclick = () => { const idx = parseInt(b.dataset.idx); const item = carItems[idx]; if(balance >= item.price) { balance -= item.price; empire.cars.push({...item}); render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.querySelectorAll('.upgrade-car').forEach(b => { b.onclick = () => { const idx = parseInt(b.dataset.idx); const item = carItems[idx]; const cost = Math.floor(item.price * (0.35 + (item.level-1)*0.09)); if(item.level >= 8) return alert('Максимальный уровень!'); if(balance >= cost) { balance -= cost; item.level++; item.inc = Math.floor(item.price * 0.02); render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.querySelectorAll('.buy-biz').forEach(b => { b.onclick = () => { const idx = parseInt(b.dataset.idx); const item = bizItems[idx]; const nameInput = document.getElementById(`bizname-${idx}`); if(nameInput) item.customName = nameInput.value || item.name; if(balance >= item.price) { balance -= item.price; empire.biz.push({...item}); render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.querySelectorAll('.upgrade-biz').forEach(b => { b.onclick = () => { const idx = parseInt(b.dataset.idx); const item = bizItems[idx]; const cost = Math.floor(item.price * (0.35 + (item.level-1)*0.09)); if(item.level >= 8) return alert('Максимальный уровень!'); if(balance >= cost) { balance -= cost; item.level++; item.inc = Math.floor(item.price * 0.02); render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+            document.getElementById('collectBtn').onclick = () => { const inc = empire.re.reduce((s,i)=>s+i.inc*i.level,0) + empire.cars.reduce((s,i)=>s+i.inc*i.level,0) + empire.biz.reduce((s,i)=>s+i.inc*i.level,0); if(inc===0) return alert('Нет дохода!'); balance += inc; render(); saveGame(); alert(`+${inc} 🪙`); };
+            document.querySelectorAll('.read-btn').forEach(b => { b.onclick = function() { const bookIdx = parseInt(this.dataset.book); if(!readBooks.includes(bookIdx)) { this.disabled = true; this.textContent = '✓ Прочитано'; readBooks.push(bookIdx); balance += 100; xp += 100; render(); saveGame(); } }; });
+            document.querySelectorAll('.buy-frame').forEach(b => { b.onclick = () => { const frame = b.dataset.frame; const price = parseInt(b.dataset.price); if(crystals >= price) { crystals -= price; customization.frame = frame; updateAllBalances(); render(); saveGame(); } else alert('Недостаточно кристаллов!'); }; });
+            document.querySelectorAll('.buy-bg').forEach(b => { b.onclick = () => { const bg = b.dataset.bg; const price = parseInt(b.dataset.price); if(crystals >= price) { crystals -= price; customization.background = bg; updateAllBalances(); render(); saveGame(); } else alert('Недостаточно кристаллов!'); }; });
+            document.querySelectorAll('.buy-avatar').forEach(b => { b.onclick = () => { const icon = b.dataset.icon; const price = parseInt(b.dataset.price); if(crystals >= price) { crystals -= price; customization.icon = icon; updateAllBalances(); render(); saveGame(); } else alert('Недостаточно кристаллов!'); }; });
+            document.querySelectorAll('.buy-stock').forEach(b => { b.onclick = () => { const stock = b.dataset.stock; const amount = parseInt(document.getElementById(`invest-${stock}`).value); if(amount > 0 && balance >= amount) { balance -= amount; stockInvested[stock] += amount; render(); saveGame(); } else alert('Недостаточно монет!'); }; });
+        }
+
+        function collectAllIncome() {
+            const inc = empire.re.reduce((s,i)=>s+i.inc*i.level,0) + empire.cars.reduce((s,i)=>s+i.inc*i.level,0) + empire.biz.reduce((s,i)=>s+i.inc*i.level,0);
+            if(inc > 0) { balance += inc; capital += inc; }
+            let stockTotal = 0;
+            Object.entries(stockInvested).forEach(([k, v]) => { if(v > 0) { const income = Math.floor(v * 0.02); balance += income; capital += income; stockTotal += income; } });
+            const bizIncome = empire.biz.reduce((s,b)=>s+Math.floor(b.price*0.02),0);
+            if(bizIncome > 0) { balance += bizIncome; capital += bizIncome; }
+            if(inc > 0 || stockTotal > 0 || bizIncome > 0) { updateAllBalances(); saveGame(); }
+            Object.keys(stockPrices).forEach(k => { stockPrices[k] = Math.max(50000, stockPrices[k] * (1 + (Math.random()*4-2)/100)); });
+        }
+
+        loadGame();
+        generateMarket();
+        generateRentRequests();
+        render();
+        setInterval(saveGame, 5000);
+        setInterval(collectAllIncome, 420000);
+        setInterval(() => { activeRentals = activeRentals.filter(a => Date.now() < a.endTime); if(currentPage === 'rent') render(); }, 60000);
+        setInterval(() => { if(currentPage === 'stocks') render(); }, 120000);
+    </script>
+</body>
+</html>
